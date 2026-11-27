@@ -1,5 +1,7 @@
 # NES and Game Boy on the M5Stack CoreS3 + Faces
 
+> [日本語版 README (README.ja.md)](README.ja.md)
+
 A pocket retro console built from an **M5Stack CoreS3 SE**, the **Faces Bottom3** base and the **Faces Gamepad3**
 panel. It plays NES and Game Boy / Game Boy Color games from a microSD card, with the base's battery, its ten RGB LEDs
 as a screen-edge "ambilight", and settings you can change without a computer.
