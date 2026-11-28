@@ -62,6 +62,8 @@ constexpr char TXT_LOADING[] = "Carregando...";
 constexpr char TXT_READ_FAILED[] = "Nao consegui ler";
 constexpr char TXT_GB_FAILED[] = "Game Boy falhou";
 constexpr char TXT_NES_FAILED[] = "NES falhou";
+constexpr char TXT_ERR_BACK_BTN[] = "Voltar ao menu";
+constexpr char TXT_ERR_FOOTER[] = "Qualquer botao volta ao menu";
 
 // Pause menu (Select + Start in a game). Items in the order of pause_menu.cpp.
 constexpr char TXT_PAUSED[] = "PAUSA";
@@ -180,6 +182,8 @@ constexpr char TXT_LOADING[] = "Loading...";
 constexpr char TXT_READ_FAILED[] = "Could not read";
 constexpr char TXT_GB_FAILED[] = "Game Boy failed";
 constexpr char TXT_NES_FAILED[] = "NES failed";
+constexpr char TXT_ERR_BACK_BTN[] = "Back to menu";
+constexpr char TXT_ERR_FOOTER[] = "Press any button to return to menu";
 
 // Pause menu (Select + Start in a game). Items in the order of pause_menu.cpp.
 constexpr char TXT_PAUSED[] = "PAUSED";
@@ -289,7 +293,8 @@ static_assert(ui::fits(TXT_GAMES, ui::LINE_MAX_2) && ui::fits(TXT_HELP, ui::LINE
 // counter must end before it (menu.cpp, HEADER_TEXT_END).
 static_assert(ui::fits(TXT_ON_CARD_FMT, 14) && ui::fits(TXT_NO_CARD, 14), "header counter too long or not ASCII");
 static_assert(ui::fits(TXT_MENU_FOOTER, ui::LINE_MAX_1) && ui::fits(TXT_HELP_FOOTER, ui::LINE_MAX_1) &&
-                  ui::fits(TXT_SET_FOOTER, ui::LINE_MAX_1) && ui::fits(TXT_BAT_FOOTER, ui::LINE_MAX_1),
+                  ui::fits(TXT_SET_FOOTER, ui::LINE_MAX_1) && ui::fits(TXT_BAT_FOOTER, ui::LINE_MAX_1) &&
+                  ui::fits(TXT_ERR_BACK_BTN, 16) && ui::fits(TXT_ERR_FOOTER, ui::LINE_MAX_1),
               "footer too long or not ASCII");
 static_assert(ui::allFit(TXT_HELP_LINES, TXT_HELP_COUNT, ui::LINE_MAX_1), "help line too long or not ASCII");
 static_assert(TXT_HELP_COUNT <= 15, "help lines would run into the footer");

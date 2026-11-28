@@ -208,6 +208,37 @@ void menuMessage(const char *title, const char *detail, uint32_t waitMs) {
     delay(waitMs);
 }
 
+void menuErrorAndReturn(const char *title, const char *detail) {
+    M5.Display.fillScreen(TFT_BLACK);
+    M5.Display.setTextColor(TFT_WHITE, TFT_BLACK);
+    M5.Display.setTextSize(2);
+    M5.Display.setCursor(8, 70);
+    M5.Display.print(title);
+    M5.Display.setTextSize(1);
+    M5.Display.setTextColor(TFT_LIGHTGREY, TFT_BLACK);
+    M5.Display.setCursor(8, 102);
+    M5.Display.print(detail);
+
+    constexpr int BTN_W = 200, BTN_H = 30;
+    constexpr int BTN_X = (320 - BTN_W) / 2, BTN_Y = 148;
+    M5.Display.fillRoundRect(BTN_X, BTN_Y, BTN_W, BTN_H, 4, TFT_DARKGREEN);
+    M5.Display.drawRoundRect(BTN_X, BTN_Y, BTN_W, BTN_H, 4, TFT_WHITE);
+    M5.Display.setTextSize(2);
+    M5.Display.setTextColor(TFT_WHITE, TFT_DARKGREEN);
+    const int tw = M5.Display.textWidth(TXT_ERR_BACK_BTN);
+    M5.Display.setCursor(BTN_X + (BTN_W - tw) / 2, BTN_Y + 7);
+    M5.Display.print(TXT_ERR_BACK_BTN);
+
+    M5.Display.setTextSize(1);
+    M5.Display.setTextColor(TFT_DARKGREY, TFT_BLACK);
+    M5.Display.setCursor(8, 240 - 9);
+    M5.Display.print(TXT_ERR_FOOTER);
+
+    waitAnyButton();
+    menuOnQuit(nullptr);  // emulator failed to start: nothing to flush
+    menuQuitToGameList();
+}
+
 RomSource menuChooseRom() {
     s_count = sdMounted() ? sdListRoms(s_names, SD_MAX_ROMS) : 0;
     const int sdCount = s_count;

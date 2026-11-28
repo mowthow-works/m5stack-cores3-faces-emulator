@@ -61,7 +61,7 @@ void setup() {
     if (rom.console == Console::GB) {
         log_printf("starting gnuboy: %s\n", rom.name);
         run_gb(rom.data, rom.size, rom.name);
-        menuMessage(TXT_GB_FAILED, rom.name, 0);
+        menuErrorAndReturn(TXT_GB_FAILED, rom.name);
     }
 
     vfs_xip_register();
@@ -72,7 +72,7 @@ void setup() {
     char *argv[1] = {path};
     log_printf("starting nofrendo: %s\n", path);
     nofrendo_main(1, argv);  // returns only if the emulator exits
-    menuMessage(TXT_NES_FAILED, rom.name, 0);
+    menuErrorAndReturn(TXT_NES_FAILED, rom.name);
 }
 
 void loop() { delay(1000); }
