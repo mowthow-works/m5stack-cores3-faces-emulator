@@ -12,6 +12,7 @@ firmware/platformio_local.ini
 
 # PlatformIO build output (any depth)
 .pio/
+firmware/dist/
 
 # Local only, never published
 .private/

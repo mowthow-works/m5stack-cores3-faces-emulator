@@ -31,6 +31,7 @@
   - **Mapper 93**（`firmware/lib/nofrendo/src/mappers/map093.c`）の誤った `ppu_mirror()` 切替処理を削除し、ROM ヘッダ固定ミラーリングを使用するように修正（画面乱れを解消）。
   - **Mapper 206**（Namco 108/118 / DxROM）を `firmware/lib/nofrendo/src/mappers/map206.c` として新規実装し有効化。
 - **ROM 起動失敗時のエラー画面改善（#3）:** NES / ゲームボーイの ROM 起動に失敗した際、電源 OFF しかできなかった挙動を改め、**Back to menu** 表示を追加して任意のボタン押下でゲームメニューへ戻れるように修正。
+- **M5Launcher 対応（#5）:** 設定メニューに **Exit to Launcher** を追加（[M5Launcher](https://github.com/bmorcelli/Launcher) から起動時のみ自動表示、単独書き込み時は非表示）。ビルド後に M5Launcher 用バイナリを `firmware/dist/M5Stack-CoreS3-NES-GB-Emulator.bin` へ自動出力するスクリプトを追加。
 - **日本語ドキュメント追加（#2）:** [README.ja.md](README.ja.md) を追加。
 
 ### 動作確認済みソフト（NES）
@@ -85,6 +86,15 @@ pio run -e cores3-ptbr -t upload --upload-port <PORT> # 書き込み（ブラジ
 - **Windows / クラウド同期フォルダの注意:** リポジトリおよび PlatformIO のビルドフォルダは OneDrive や Google Drive などのクラウド同期フォルダの外に配置してください（必要に応じて環境変数 `PLATFORMIO_WORKSPACE_DIR` を設定）。Windows で `pip install platformio` 後に `pio` に PATH が通っていない場合は、Python の `Scripts` フォルダ内（例: `%LOCALAPPDATA%\Programs\Python\Python312\Scripts\pio.exe`）から実行してください。
 
 ゲームを 1 つも入れなくてもビルドできます。SD カードなしで遊びたい場合は、`firmware/data/roms/`（git 管理外）に `.nes`、`.gb`、または `.gbc` ファイルを配置すると、ビルド前スクリプトがファームウェアにパックします（ファイル名がメニュー表示名になります）。また、任意で `firmware/data/logo.png`（240x180）を置くと、テキストの起動画面をロゴ画像に置き換えられます。
+
+### M5Launcher からの起動
+
+[M5Launcher](https://github.com/bmorcelli/Launcher)（`Launcher-m5stack-cores3.bin`）を使うと、他のファームウェアと切り替えながら SD カードから本エミュレータを起動できます。
+
+1. M5Stack CoreS3 SE に CoreS3 向け M5Launcher を書き込みます。
+2. `pio run -e cores3` でビルドすると、`firmware/dist/M5Stack-CoreS3-NES-GB-Emulator.bin` が自動生成されます。
+3. その `.bin` ファイルを FAT32 の microSD カードにコピーし、M5Launcher のメニューから選択してインストール・起動します。
+4. エミュレータから M5Launcher へ戻りたいときは、ゲームメニューで `Select`（設定）を開き、**Exit to Launcher** を選択します。M5Launcher の起動画面が表示されたら数秒以内に画面をタッチするとメニューに入れます（放置すると自動的にエミュレータが再起動します）。なお、この項目は M5Launcher 環境で起動しているときのみ表示されます。
 
 ## ゲームの準備
 
