@@ -42,6 +42,7 @@ Differences from upstream ([silasgubi/m5stack-cores3-faces-emulator](https://git
   - Fixed **Mapper 93** (`firmware/lib/nofrendo/src/mappers/map093.c`) by removing the erroneous `ppu_mirror()` toggle so hardwired ROM header mirroring is preserved.
   - Implemented and enabled **Mapper 206** (Namco 108/118 / DxROM) in `firmware/lib/nofrendo/src/mappers/map206.c`.
 - **Recoverable ROM load errors (#3):** when a NES or Game Boy ROM fails to start, the error screen now shows a **Back to menu** prompt and returns to the game menu on any button press instead of requiring a power-off.
+- **M5Launcher support (#5):** added **Exit to Launcher** in the Settings menu (shown automatically when launched from [M5Launcher](https://github.com/bmorcelli/Launcher), hidden on standalone flashes) and a post-build script that copies the app binary to `firmware/dist/M5Stack-CoreS3-NES-GB-Emulator.bin`.
 - **Japanese documentation (#2):** added [README.ja.md](README.ja.md).
 
 ### Verified games (NES)
@@ -100,6 +101,15 @@ pio run -e cores3-ptbr -t upload --upload-port <PORT> # Flash (Brazilian Portugu
 The build works with no games at all. To play without a card, put `.nes`, `.gb` or `.gbc` files in
 `firmware/data/roms/` (not tracked by git): a pre-build script packs them into the firmware, and the file name is the
 name in the menu. An optional `firmware/data/logo.png` (240x180) replaces the text boot screen.
+
+### Using with M5Launcher
+
+You can also install and launch this emulator alongside other firmwares using [M5Launcher](https://github.com/bmorcelli/Launcher) (`Launcher-m5stack-cores3.bin`):
+
+1. Install M5Launcher for CoreS3 onto your M5Stack CoreS3 SE.
+2. Build this project with `pio run -e cores3`. The post-build script automatically exports the app binary to `firmware/dist/M5Stack-CoreS3-NES-GB-Emulator.bin`.
+3. Copy `M5Stack-CoreS3-NES-GB-Emulator.bin` onto your FAT32 microSD card and select it from M5Launcher to install and launch.
+4. To return from the emulator to M5Launcher, open **Settings** (`Select` in the game menu) and choose **Exit to Launcher**, then tap the screen during the M5Launcher boot screen to enter its menu (if left untouched, M5Launcher auto-boots the emulator again). (This row is only shown when running under M5Launcher.)
 
 ## Games
 

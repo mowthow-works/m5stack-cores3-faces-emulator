@@ -10,6 +10,9 @@
 // (left/right), applied to the AXP2101 and saved at once.
 
 #include <M5Unified.h>
+#include <esp_ota_ops.h>
+#include <esp_partition.h>
+#include <esp_sleep.h>
 #include <string.h>
 #include "settings_menu.h"
 #include "battery.h"
@@ -21,7 +24,7 @@
 #include "ui_text.h"
 #include "wifi_transfer.h"
 
-enum Item : int { ITEM_BATTERY, ITEM_BRIGHTNESS, ITEM_AMBILIGHT, ITEM_VOLUME, ITEM_TRANSFER, ITEM_HELP, ITEM_COUNT };
+enum Item : int { ITEM_BATTERY, ITEM_BRIGHTNESS, ITEM_AMBILIGHT, ITEM_VOLUME, ITEM_TRANSFER, ITEM_HELP, ITEM_LAUNCHER, ITEM_COUNT };
 static_assert(ITEM_COUNT == (int)TXT_SET_ITEM_COUNT, "one label per settings row (ui_text.h)");
 static_assert(POWER_MODE_COUNT == (int)TXT_CHARGE_MODE_COUNT, "one name per charge mode (ui_text.h)");
 
@@ -175,11 +178,35 @@ static void drawRow(int item, bool sel) {
     }
 }
 
-static void drawSettings(int sel) {
+static void drawSettings(int sel, int itemCount) {
     M5.Display.fillScreen(TFT_BLACK);
     menuDrawTitleBar(TXT_SETTINGS, nullptr);
-    for (int i = 0; i < ITEM_COUNT; ++i) drawRow(i, i == sel);
+    for (int i = 0; i < itemCount; ++i) drawRow(i, i == sel);
     drawFooter(TXT_SET_FOOTER);
+}
+
+// M5Launcher (bmorcelli/Launcher) resides in the APP_TEST ("app0") partition.
+// Returns nullptr on standalone installations so the menu row stays hidden.
+static const esp_partition_t *findLauncherPartition() {
+    const esp_partition_t *p =
+        esp_partition_find_first(ESP_PARTITION_TYPE_APP, ESP_PARTITION_SUBTYPE_APP_TEST, nullptr);
+    if (!p || p == esp_ota_get_running_partition()) return nullptr;
+    return p;
+}
+
+[[noreturn]] static void exitToLauncher(const esp_partition_t *p) {
+    previewAmbilight(false);
+    ledsClear();
+    delay(6);
+    ledsShow();
+    settingsFlush();
+    log_printf("settings: exit to M5Launcher via deep sleep (%s @ 0x%lx)\n", p->label, (unsigned long)p->address);
+    delay(100);
+    // M5Launcher's custom bootloader enters the APP_TEST launcher on power-on or
+    // deep-sleep wakeup, whereas esp_restart() boots straight back into the OTA app.
+    esp_sleep_enable_timer_wakeup(50000);  // 50 ms
+    esp_deep_sleep_start();
+    esp_restart();  // unreachable fallback
 }
 
 // ---- Battery screen ----
@@ -334,15 +361,17 @@ static void batteryScreen() {
 
 void settingsMenuRun() {
     log_printf("settings: open\n");
+    const esp_partition_t *launcherPart = findLauncherPartition();
+    const int itemCount = launcherPart ? ITEM_COUNT : ITEM_LAUNCHER;
     int sel = ITEM_BATTERY;
-    drawSettings(sel);
+    drawSettings(sel, itemCount);
     PadEdges pad;
     for (;;) {
         ledsShow();  // a preview change that fell inside the 5 ms gap goes out now
         const uint8_t pressed = pad.poll();
         if (pressed & (FACES_UP | FACES_DOWN)) {
             const int old = sel;
-            sel = (sel + ((pressed & FACES_UP) ? -1 : 1) + ITEM_COUNT) % ITEM_COUNT;
+            sel = (sel + ((pressed & FACES_UP) ? -1 : 1) + itemCount) % itemCount;
             drawRow(old, false);
             drawRow(sel, true);
             previewAmbilight(sel == ITEM_AMBILIGHT);
@@ -365,12 +394,15 @@ void settingsMenuRun() {
                 settingsFlush();  // the transfer mode ends in a restart
                 fileTransferRun();
             }
+            if (sel == ITEM_LAUNCHER && launcherPart) {
+                exitToLauncher(launcherPart);
+            }
             if (sel == ITEM_BATTERY || sel == ITEM_HELP) {
                 if (sel == ITEM_BATTERY)
                     batteryScreen();
                 else
                     menuShowHelp();
-                drawSettings(sel);
+                drawSettings(sel, itemCount);
                 pad.resync();  // the B that left that screen may still be held
                 continue;
             }

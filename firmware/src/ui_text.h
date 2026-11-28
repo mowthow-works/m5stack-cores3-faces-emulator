@@ -80,7 +80,7 @@ constexpr char TXT_PAUSE_FOOTER[] = "A: escolher   B: voltar ao jogo";
 
 // Settings (Select in the game menu). Items in the order of settings_menu.cpp.
 constexpr char TXT_SETTINGS[] = "AJUSTES";
-constexpr const char *TXT_SET_ITEMS[] = {"Bateria", "Brilho", "Ambilight", "Volume", "Transferir arquivos", "Ajuda"};
+constexpr const char *TXT_SET_ITEMS[] = {"Bateria", "Brilho", "Ambilight", "Volume", "Transferir arquivos", "Ajuda", "Sair para Launcher"};
 constexpr char TXT_SET_FOOTER[] = "A: abrir    < >: mudar    B: voltar";
 
 // Battery screen. Charge modes in the order of power_mode.h.
@@ -200,7 +200,7 @@ constexpr char TXT_PAUSE_FOOTER[] = "A: choose   B: back to the game";
 
 // Settings (Select in the game menu). Items in the order of settings_menu.cpp.
 constexpr char TXT_SETTINGS[] = "SETTINGS";
-constexpr const char *TXT_SET_ITEMS[] = {"Battery", "Brightness", "Ambilight", "Volume", "File transfer", "Help"};
+constexpr const char *TXT_SET_ITEMS[] = {"Battery", "Brightness", "Ambilight", "Volume", "File transfer", "Help", "Exit to Launcher"};
 constexpr char TXT_SET_FOOTER[] = "A: open    < >: change    B: back";
 
 // Battery screen. Charge modes in the order of power_mode.h.
@@ -314,7 +314,7 @@ static_assert(ui::fits(TXT_PAUSE_ON_CARD, 36) && ui::fits(TXT_PAUSE_ON_CONSOLE, 
               "pause line too long or not ASCII");
 
 // Settings rows are size 2 from x=8; the right part of the row holds the value.
-static_assert(TXT_SET_ITEM_COUNT == 6, "settings_menu.cpp expects 6 items");
+static_assert(TXT_SET_ITEM_COUNT == 7, "settings_menu.cpp expects 7 items");
 static_assert(ui::allFit(TXT_SET_ITEMS, TXT_SET_ITEM_COUNT, 20), "settings item too long or not ASCII");
 static_assert(ui::fits(TXT_BAT_LEVEL, 12) && ui::fits(TXT_BAT_VOLTAGE, 12) && ui::fits(TXT_BAT_STATE, 12) &&
                   ui::fits(TXT_BAT_CURRENT, 12) && ui::fits(TXT_BAT_MODE, ui::LINE_MAX_1),
