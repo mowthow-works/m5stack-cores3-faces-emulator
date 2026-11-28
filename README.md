@@ -33,6 +33,39 @@ as a screen-edge "ambilight", and settings you can change without a computer.
   a web page.
 - English or Brazilian Portuguese on-screen text (build option).
 
+## Changes in this fork
+
+Differences from upstream ([silasgubi/m5stack-cores3-faces-emulator](https://github.com/silasgubi/m5stack-cores3-faces-emulator) v1.5.0):
+
+- **Additional NES mappers and fixes (#1):**
+  - Enabled **Mapper 73** (Konami VRC3), **Mapper 87** (16K VROM switch), and **Mapper 93** (Sunsoft-3R) in `firmware/lib/nofrendo/src/nes/mmclist.c`.
+  - Fixed **Mapper 93** (`firmware/lib/nofrendo/src/mappers/map093.c`) by removing the erroneous `ppu_mirror()` toggle so hardwired ROM header mirroring is preserved.
+  - Implemented and enabled **Mapper 206** (Namco 108/118 / DxROM) in `firmware/lib/nofrendo/src/mappers/map206.c`.
+- **Recoverable ROM load errors (#3):** when a NES or Game Boy ROM fails to start, the error screen now shows a **Back to menu** prompt and returns to the game menu on any button press instead of requiring a power-off.
+- **Japanese documentation (#2):** added [README.ja.md](README.ja.md).
+
+### Verified games (NES)
+
+| Title | Notes |
+|---|---|
+| Star Force | Verified |
+| Challenger | Verified |
+| Spartan X (Kung Fu) | Verified |
+| Xevious | Verified |
+| Salamander | Verified (Mapper 73 enabled in this fork) |
+| Fantasy Zone | Verified (Mapper 93 enabled & mirroring fixed in this fork) |
+| Parodius Da! | Verified |
+| TwinBee | Verified (Mapper 87 enabled in this fork) |
+| Gradius | Verified |
+| Morita Shogi | Verified |
+| 4 Nin Uchi Mahjong | Verified |
+| Pro Yakyuu Family Stadium '88 | Verified (Mapper 206 added in this fork) |
+| Super Mario Bros. | Verified |
+| Ninja-kun: Majou no Bouken | Verified |
+| Star Soldier | Verified |
+| Mighty Bomb Jack | Verified |
+| Super Mario Bros. 3 | Verified |
+
 ## What you need
 
 | Part | Notes |
@@ -55,11 +88,14 @@ Needs [PlatformIO](https://platformio.org/) (Python 3.10 to 3.13).
 
 ```sh
 cd firmware
-pio run -e cores3 -t upload --upload-port <PORT>      # English on-screen text
-pio run -e cores3-ptbr -t upload --upload-port <PORT> # Brazilian Portuguese
+pio device list                                       # Check the ESP32-S3 port (USB VID:PID 303A:1001)
+pio run -e cores3                                     # Build only (English)
+pio run -e cores3 -t upload --upload-port <PORT>      # Flash (English on-screen text)
+pio run -e cores3-ptbr -t upload --upload-port <PORT> # Flash (Brazilian Portuguese)
 ```
 
-Keep the PlatformIO build folder out of cloud-synced directories (set `PLATFORMIO_WORKSPACE_DIR`).
+- **Assembled unit flashing:** Once the Faces Bottom3 base is attached, the CoreS3 SE's side/bottom RST button is hidden inside the seam, so manual download mode is not accessible. However, ESP32-S3 auto-reset over USB-Serial/JTAG works out of the box—just connect the assembled console via a USB-C data cable and run `pio run -e cores3 -t upload --upload-port <PORT>`.
+- **Windows / cloud folders:** Clone the repository outside cloud-synced folders (such as OneDrive or Google Drive), or set `PLATFORMIO_WORKSPACE_DIR` outside them. If PlatformIO CLI is installed via `pip install platformio` on Windows and `pio` is not on `PATH`, run it from your Python `Scripts` folder (e.g. `%LOCALAPPDATA%\Programs\Python\Python312\Scripts\pio.exe`).
 
 The build works with no games at all. To play without a card, put `.nes`, `.gb` or `.gbc` files in
 `firmware/data/roms/` (not tracked by git): a pre-build script packs them into the firmware, and the file name is the
@@ -121,7 +157,7 @@ live preview on the LEDs), volume (the first, red box is mute), Wi-Fi file trans
 <p align="center"><img src="docs/images/file-transfer.jpg" alt="File transfer screen with the QR code" width="360"></p>
 
 Settings, then File transfer. The console starts a network named `M5-Emulator-XXXX` with a new 8-digit password each
-time and shows a QR code. Join it, open `http://10.10.0.1`, and list, upload and delete games, or download and restore
+time and shows a QR code. Join it from a Wi-Fi-capable phone or PC (a desktop PC connected only by Ethernet cannot reach it), open `http://10.10.0.1`, and list, upload and delete games, or download and restore
 saves. B on the console exits and restarts into the menu. Wi-Fi never runs together with a game.
 
 The screen can not be turned fully off for a Game Boy-like reflective look: the IPS panel shows nothing without its

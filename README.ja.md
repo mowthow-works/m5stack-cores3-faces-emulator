@@ -22,6 +22,39 @@
 - **Wi-Fi ファイル転送:** 本体が独自の Wi-Fi ネットワークを立ち上げて QR コードを表示し、Web ブラウザからゲームやセーブデータを管理できます。
 - 画面表示言語は英語またはブラジルポルトガル語を選択可能（ビルドオプション）。
 
+## 本 Fork での変更点
+
+本家（[silasgubi/m5stack-cores3-faces-emulator](https://github.com/silasgubi/m5stack-cores3-faces-emulator) v1.5.0）からの変更点は以下の通りです。
+
+- **追加の NES マッパー対応および修正（#1）:**
+  - `firmware/lib/nofrendo/src/nes/mmclist.c` に **Mapper 73**（Konami VRC3）、**Mapper 87**（16K VROM switch）、**Mapper 93**（Sunsoft-3R）を登録して有効化。
+  - **Mapper 93**（`firmware/lib/nofrendo/src/mappers/map093.c`）の誤った `ppu_mirror()` 切替処理を削除し、ROM ヘッダ固定ミラーリングを使用するように修正（画面乱れを解消）。
+  - **Mapper 206**（Namco 108/118 / DxROM）を `firmware/lib/nofrendo/src/mappers/map206.c` として新規実装し有効化。
+- **ROM 起動失敗時のエラー画面改善（#3）:** NES / ゲームボーイの ROM 起動に失敗した際、電源 OFF しかできなかった挙動を改め、**Back to menu** 表示を追加して任意のボタン押下でゲームメニューへ戻れるように修正。
+- **日本語ドキュメント追加（#2）:** [README.ja.md](README.ja.md) を追加。
+
+### 動作確認済みソフト（NES）
+
+| タイトル | 備考 |
+|---|---|
+| スターフォース | 動作確認済み |
+| チャレンジャー | 動作確認済み |
+| スパルタンX | 動作確認済み |
+| ゼビウス | 動作確認済み |
+| 沙羅曼蛇 | 動作確認済み（本 Fork で Mapper 73 有効化） |
+| ファンタジーゾーン | 動作確認済み（本 Fork で Mapper 93 有効化・ミラーリング修正） |
+| パロディウスだ! | 動作確認済み |
+| ツインビー | 動作確認済み（本 Fork で Mapper 87 有効化） |
+| グラディウス | 動作確認済み |
+| 森田将棋 | 動作確認済み |
+| 4人打ち麻雀 | 動作確認済み |
+| プロ野球ファミリースタジアム'88 | 動作確認済み（本 Fork で Mapper 206 新規実装） |
+| スーパーマリオブラザーズ | 動作確認済み |
+| 忍者くん 魔城の冒険 | 動作確認済み |
+| スターソルジャー | 動作確認済み |
+| マイティボンジャック | 動作確認済み |
+| スーパーマリオブラザーズ3 | 動作確認済み |
+
 ## 必要なもの
 
 | パーツ | 備考 |
@@ -42,11 +75,14 @@
 
 ```sh
 cd firmware
-pio run -e cores3 -t upload --upload-port <PORT>      # 英語表示
-pio run -e cores3-ptbr -t upload --upload-port <PORT> # ブラジルポルトガル語表示
+pio device list                                       # ESP32-S3 のポート確認（USB VID:PID 303A:1001）
+pio run -e cores3                                     # ビルドのみ確認（英語表示）
+pio run -e cores3 -t upload --upload-port <PORT>      # 書き込み（英語表示）
+pio run -e cores3-ptbr -t upload --upload-port <PORT> # 書き込み（ブラジルポルトガル語表示）
 ```
 
-PlatformIO のビルドフォルダはクラウド同期フォルダの外に置いてください（環境変数 `PLATFORMIO_WORKSPACE_DIR` を設定）。
+- **組み立てたままの書き込み:** Faces Bottom3 と合体した状態では CoreS3 SE の RST ボタンが継ぎ目に隠れて物理的に押せませんが、USB-C データケーブルで接続すれば ESP32-S3 の USB-Serial/JTAG 経由の自動リセットが働くため、**組み立てたまま**書き込みできます。
+- **Windows / クラウド同期フォルダの注意:** リポジトリおよび PlatformIO のビルドフォルダは OneDrive や Google Drive などのクラウド同期フォルダの外に配置してください（必要に応じて環境変数 `PLATFORMIO_WORKSPACE_DIR` を設定）。Windows で `pip install platformio` 後に `pio` に PATH が通っていない場合は、Python の `Scripts` フォルダ内（例: `%LOCALAPPDATA%\Programs\Python\Python312\Scripts\pio.exe`）から実行してください。
 
 ゲームを 1 つも入れなくてもビルドできます。SD カードなしで遊びたい場合は、`firmware/data/roms/`（git 管理外）に `.nes`、`.gb`、または `.gbc` ファイルを配置すると、ビルド前スクリプトがファームウェアにパックします（ファイル名がメニュー表示名になります）。また、任意で `firmware/data/logo.png`（240x180）を置くと、テキストの起動画面をロゴ画像に置き換えられます。
 
@@ -94,7 +130,7 @@ NES コアは約 40 種類のカートリッジマッパー（MMC1、MMC3、MMC5
 
 <p align="center"><img src="docs/images/file-transfer.jpg" alt="QR コードが表示されたファイル転送画面" width="360"></p>
 
-設定画面から「File transfer」を選びます。本体が `M5-Emulator-XXXX` という Wi-Fi ネットワークを毎回新しい 8 桁パスワードで立ち上げ、QR コードを表示します。接続後に `http://10.10.0.1` を開くと、ゲームの一覧表示・アップロード・削除、セーブデータのダウンロード・復元ができます。本体で `B` を押すと終了し、再起動してメニューに戻ります。Wi-Fi はゲームプレイ中には動作しません。
+設定画面から「File transfer」を選びます。本体が `M5-Emulator-XXXX` という Wi-Fi ネットワークを毎回新しい 8 桁パスワードで立ち上げ、QR コードを表示します。Wi-Fi 接続可能なスマートフォンや PC から接続し（有線 LAN のみのデスクトップ PC からはアクセスできません）、`http://10.10.0.1` を開くと、ゲームの一覧表示・アップロード・削除、セーブデータのダウンロード・復元ができます。本体で `B` を押すと終了し、再起動してメニューに戻ります。Wi-Fi はゲームプレイ中には動作しません。
 
 IPS パネルはバックライトを消すと何も見えなくなるため、初代ゲームボーイのような反射型表示のために画面バックライトを完全にオフにすることはできません。最小輝度は電源管理チップが設定できる最も暗い段階になっています。
 
