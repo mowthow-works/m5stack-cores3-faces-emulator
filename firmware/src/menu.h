@@ -22,6 +22,8 @@ void menuCheckQuitCombo(uint8_t padBits);
 void menuOnQuit(void (*fn)());
 // Full-screen message (error or notice), shown for waitMs ms (0 = forever).
 void menuMessage(const char *title, const char *detail, uint32_t waitMs);
+// Full-screen error with a "Back to menu" prompt; any button restarts into the game list.
+[[noreturn]] void menuErrorAndReturn(const char *title, const char *detail);
 
 // Shared by the menu screens (settings_menu.cpp). All of them run on core 1 before any
 // emulator, so they draw and use I2C freely.
