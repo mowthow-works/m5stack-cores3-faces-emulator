@@ -11,6 +11,7 @@ static bool s_mounted = false;
 static constexpr uint32_t SD_SPI_FREQ = 25000000;
 
 bool sdMount() {
+#if !defined(SDL_h_)
     const int sck = M5.getPin(m5::pin_name_t::sd_spi_sclk);
     const int miso = M5.getPin(m5::pin_name_t::sd_spi_miso);
     const int mosi = M5.getPin(m5::pin_name_t::sd_spi_mosi);
@@ -22,6 +23,9 @@ bool sdMount() {
     // The display already opened this SPI bus in M5.begin; the same pins again just share it.
     SPI.begin(sck, miso, mosi, cs);
     s_mounted = SD.begin((uint8_t)cs, SPI, SD_SPI_FREQ, "/sd");
+#else
+    s_mounted = SD.begin(0, SPI, SD_SPI_FREQ, "/sd");
+#endif
     if (!s_mounted) {
         log_printf("SD: no card\n");
         return false;
